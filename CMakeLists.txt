@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(dso2100scope VERSION 0.1.0 LANGUAGES CXX)
+project(dso2100scope VERSION 0.2.0 LANGUAGES CXX)
 
 # DSO-2100 Scope: Qt 6 GUI for the Hantek/Voltcraft DSO-2100 USB oscilloscope.
 # Layers (CODING_STYLE.md): core (portable, std only) -> hw (libusb) -> app (QtCore) -> gui.
@@ -74,12 +74,14 @@ qt_add_executable(dso2100scope WIN32
 qt_add_resources(dso2100scope icons
     PREFIX /icons
     BASE src/gui/icons
-    FILES src/gui/icons/arrow-down.png src/gui/icons/arrow-up.png
+    FILES src/gui/icons/arrow-down.png src/gui/icons/arrow-up.png src/gui/icons/app.png
 )
 target_compile_definitions(dso2100scope PRIVATE DSO_VERSION="${PROJECT_VERSION}")
 target_compile_options(dso2100scope PRIVATE ${DSO_WARNINGS})
 target_link_libraries(dso2100scope PRIVATE dso_core Qt6::Widgets)
 if(WIN32)
+    enable_language(RC)
+    target_sources(dso2100scope PRIVATE src/app.rc) # the .exe icon
     include(cmake/DeployWindows.cmake)
 endif()
 

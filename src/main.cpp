@@ -7,6 +7,7 @@
 
 #include <QApplication>
 #include <QFile>
+#include <QIcon>
 #include <QMessageBox>
 #include <QPalette>
 #include <QStyleFactory>
@@ -46,6 +47,7 @@ int main(int argc, char* argv[])
     QApplication::setApplicationName(QStringLiteral("DSO-2100 Scope"));
     QApplication::setApplicationVersion(QStringLiteral(DSO_VERSION));
     ApplyDarkTheme(app);
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app.png")));
 
     qRegisterMetaType<App::FramePtr>();
     qRegisterMetaType<App::ZeroCalTable>();
