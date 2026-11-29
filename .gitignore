@@ -12,3 +12,6 @@ CMakeUserPresets.json
 drivers/
 original-software/
 private/
+
+# Python caches (tools/*.py)
+__pycache__/
