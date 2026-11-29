@@ -27,10 +27,11 @@ The scope enumerates twice. The original software used two kernel drivers for th
 
 | Stage | USB ID | Original Windows driver | Linux original | This software |
 |---|---|---|---|---|
-| 1 bootloader | 0547:1006 (blank EZ-USB AN2131) | dso21001.sys uploads the firmware | fxload + udev | uploads `drivers/dso2100-firmware.hex` itself over libusb (EZ-USB 0xA0 request, CPUCS 0x7F92) |
+| 1 bootloader | 0547:1006 (blank EZ-USB AN2131) | dso21001.sys uploads the firmware | fxload + udev | uploads the firmware itself over libusb (EZ-USB 0xA0 request, CPUCS 0x7F92), read once from the user's own `dso21001.sys` |
 | 2 running | 0547:1002 | dso21002.sys | oscope2100 via libusb | libusb bulk protocol |
 
-- [x] Firmware upload built into the app (embedded resource); no fxload, no old .sys drivers.
+- [x] Firmware upload built into the app; no fxload, no old .sys drivers. The firmware is the
+      maker's and not shipped: the app extracts it from the user's own driver file once.
 - [x] Windows: WinUSB bound to **both** IDs (Zadig, or `pnputil` with an INF). The app detects
       "present but no driver" for each ID and tells the user exactly what to do.
 - [x] Linux: udev rule `60-dso2100.rules` gives the logged-in user access to both IDs; kernel
@@ -73,6 +74,8 @@ The scope enumerates twice. The original software used two kernel drivers for th
 
 ## Engineering
 
+- [x] Free and open: GPL-2.0-or-later, with license texts and notices for Qt, libusb and the
+      MinGW runtime in the Windows package. No files of the scope's maker in the repository.
 - [x] Coding style as in the KM-Sweetch project (CODING_STYLE.md), adapted to desktop:
       heap, exceptions, RTTI and the standard library are allowed; exceptions never cross
       into the Qt event loop.
