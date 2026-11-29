@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.21)
 project(dso2100scope VERSION 0.1.0 LANGUAGES CXX)
 
@@ -38,6 +39,7 @@ endif()
 # ---------- core + hw: no Qt, unit-testable ----------
 add_library(dso_core STATIC
     src/core/Fft.cpp
+    src/core/DriverFirmware.cpp
     src/core/Format.cpp
     src/core/I2c.cpp
     src/core/IntelHex.cpp
@@ -69,11 +71,6 @@ qt_add_executable(dso2100scope WIN32
     src/gui/Widgets.cpp
     src/gui/Widgets.hpp
 )
-qt_add_resources(dso2100scope firmware
-    PREFIX /firmware
-    BASE drivers
-    FILES drivers/dso2100-firmware.hex
-)
 qt_add_resources(dso2100scope icons
     PREFIX /icons
     BASE src/gui/icons
@@ -99,6 +96,7 @@ if(DSO_TESTS AND NOT CMAKE_CROSSCOMPILING)
     if(GTest_FOUND)
         enable_testing()
         add_executable(dso_tests
+            tests/core/DriverFirmwareTest.cpp
             tests/core/FftTest.cpp
             tests/core/FormatTest.cpp
             tests/core/I2cTest.cpp
@@ -109,7 +107,7 @@ if(DSO_TESTS AND NOT CMAKE_CROSSCOMPILING)
             src/app/Processor.cpp
         )
         target_compile_options(dso_tests PRIVATE ${DSO_WARNINGS})
-        target_compile_definitions(dso_tests PRIVATE DSO_FIRMWARE_HEX="${CMAKE_SOURCE_DIR}/drivers/dso2100-firmware.hex")
+        target_compile_definitions(dso_tests PRIVATE DSO_DRIVERS_DIR="${CMAKE_SOURCE_DIR}/drivers")
         target_link_libraries(dso_tests PRIVATE dso_core Qt6::Core GTest::gtest_main)
         include(GoogleTest)
         gtest_discover_tests(dso_tests)

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Writes the small arrow images of the application stylesheet to src/gui/icons/.
 
 Plain PNGs: Qt's SVG plugin would be one more DLL to ship for two triangles.

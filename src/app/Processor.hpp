@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Turns captured frames into what the screen shows: trigger alignment, the visible window,

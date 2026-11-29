@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Intel HEX parser: data, EOF and extended address records; start address records are ignored.
 
 #include "core/IntelHex.hpp"

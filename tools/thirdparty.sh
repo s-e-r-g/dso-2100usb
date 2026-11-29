@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Checks and upgrades the pinned third-party versions. They live as ARGs in
 # .devcontainer/Dockerfile (the one place CI and developers take them from):
 #

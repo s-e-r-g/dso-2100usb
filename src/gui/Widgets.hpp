@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Small controls of the panel: segmented buttons for choices of two to four options (visible at

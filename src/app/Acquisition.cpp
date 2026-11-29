@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Acquisition loop: device discovery and the two-stage start-up, capture, conversion to volts.
 
 #include "app/Acquisition.hpp"
@@ -67,6 +68,15 @@ void Acquisition::RequestCalibration()
     m_abort     = true;
 }
 
+void Acquisition::SetFirmware(const QByteArray& hex)
+{
+    {
+        const QMutexLocker lock(&m_mutex);
+        m_firmwareHex = hex;
+    }
+    m_askedFirmware = false;
+}
+
 void Acquisition::FrameConsumed()
 {
     --m_framesInFlight;
@@ -111,9 +121,24 @@ void Acquisition::PollDevice(Hw::Dso2100Usb& usb)
         return;
     }
 
-    // Stage 1: firmware upload, then wait for the device to come back as 0547:1002.
+    // Stage 1: firmware upload, then wait for the device to come back as 0547:1002. The firmware
+    // is the maker's and not shipped: without a copy from the user's driver there is nothing to send.
+    QByteArray firmware;
+    {
+        const QMutexLocker lock(&m_mutex);
+        firmware = m_firmwareHex;
+    }
+    if (firmware.isEmpty())
+    {
+        SetConnection(tr("Scope found: load its firmware (Utility menu)"), false);
+        if (!m_askedFirmware.exchange(true))
+        {
+            emit FirmwareNeeded();
+        }
+        return;
+    }
     SetConnection(tr("Loading firmware..."), false);
-    if (!usb.UploadFirmware(m_firmwareHex.toStdString()))
+    if (!usb.UploadFirmware(firmware.toStdString()))
     {
         emit ErrorMessage(QString::fromStdString(usb.LastError()));
         return;

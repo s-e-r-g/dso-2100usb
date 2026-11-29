@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Simulated DSO-2100 front end (8-bit ADC, ranges, AC coupling, clipping, free-running

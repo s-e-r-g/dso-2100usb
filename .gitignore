@@ -6,3 +6,9 @@ CMakeUserPresets.json
 # IDE local state
 .vscode/*.log
 *.user
+
+# The scope maker's files: not ours to distribute. Kept on the owner's disk only; the app reads the
+# firmware from the user's own dso21001.sys (docs/DRIVERS.md).
+drivers/
+original-software/
+private/

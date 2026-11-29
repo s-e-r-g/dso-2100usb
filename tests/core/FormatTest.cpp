@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Engineering notation used by every readout.
 
 #include "core/Format.hpp"

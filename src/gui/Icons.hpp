@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Button icons, drawn in code: no image files, and they follow the button colours.

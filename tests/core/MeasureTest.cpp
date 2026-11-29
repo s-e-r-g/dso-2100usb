@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Automatic measurements on synthetic signals with known answers.
 
 #include "core/Measure.hpp"

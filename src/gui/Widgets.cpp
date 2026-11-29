@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Segmented buttons and collapsible sections. Their look is in the application stylesheet
 // (gui/Theme.cpp); the properties set here select the rules there.
 

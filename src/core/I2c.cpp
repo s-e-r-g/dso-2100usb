@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // I2C decoder: digitise both lines with hysteresis, then follow the bus rules. SDA changing while
 // SCL is high is START or STOP; otherwise SDA is read on each rising edge of SCL.
 

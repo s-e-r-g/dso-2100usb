@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Automatic measurements. Top/base come from the histogram (like bench scopes do), so the
 // ringing on a square wave does not count as amplitude; edges are found at 10/50/90 %.
 
