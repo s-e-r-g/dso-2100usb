@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // FFT: a sine must show up in the right bin with its RMS level in dBV.
 
 #include "core/Fft.hpp"

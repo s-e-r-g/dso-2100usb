@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // dso2100diag: console check of the DSO-2100 without the GUI. Captures a few records and prints
 // raw ADC statistics per channel, so a wrong buffer layout or dead inputs show up at once.
 //

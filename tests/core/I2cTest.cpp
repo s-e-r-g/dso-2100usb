@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // I2C decoder on synthetic bus waveforms with known contents.
 
 #include "core/I2c.hpp"

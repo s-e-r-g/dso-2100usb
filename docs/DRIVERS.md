@@ -37,9 +37,15 @@ DSO-2100 Scope (`dso2100scope.exe` from the Windows zip).
 6. Press **Install Driver** (or **Replace Driver**). Wait for "The driver was installed
    successfully" (can take a minute).
 
-### Step 2: start the app, it uploads the firmware
+### Step 2: start the app, give it the firmware once, it uploads it
 
-7. Start `dso2100scope.exe`. The status at the top right shows **"Loading firmware..."**.
+7. Start `dso2100scope.exe`. The first time it asks for the scope's firmware: choose the original
+   driver file **`dso21001.sys`** (on the scope's CD, in `C:\Windows\System32\drivers` of a PC
+   that had the original software, or inside its installer). The app reads the firmware out of it
+   and keeps a copy for this PC; it never leaves your computer. An already extracted
+   `dso2100-firmware.hex` works too. Later: **Utility > Load scope firmware...**.
+   The firmware belongs to the scope's maker, so it is not included in this program. Then the
+   status at the top right shows **"Loading firmware..."**.
 8. The scope's **blue LED starts blinking**: the firmware runs. The scope drops off USB and comes
    back as `0547:1002`, which has no driver yet, so the app shows a **"USB driver needed"**
    message naming `0547:1002`. That is expected: leave the app running.
@@ -113,6 +119,8 @@ usbipd attach --wsl --busid <busid>
 | Zadig does not list the scope | Options > List All Devices; replug; try another USB port or cable |
 | Stays at "Demo signals (no scope)" | check the drivers from PowerShell (above); restart the app |
 | "did not re-enumerate as 0547:1002" | firmware upload failed or USB hub problem: replug, try a port directly on the PC |
+| "Scope found: load its firmware" | step 7 not done: Utility > Load scope firmware... and choose `dso21001.sys` |
+| "No DSO-2100 firmware found" | the chosen file is not the scope's first-stage driver: use `dso21001.sys`, not `dso21002.sys` |
 | "permission denied" on Linux | udev rule missing, or the scope was not replugged |
 | Traces upside down | use **Invert** on the channel (raw value direction not yet verified on hardware) |
 | Zero line off | Utility > Calibrate zero, with the inputs disconnected |

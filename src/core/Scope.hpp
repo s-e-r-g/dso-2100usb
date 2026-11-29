@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // DSO-2100 hardware model and the acquisition settings and frames shared by all layers.

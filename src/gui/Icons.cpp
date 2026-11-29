@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Draws the glyphs on a 20 x 14 grid, at three times the size so they stay sharp when scaled.
 
 #include "gui/Icons.hpp"

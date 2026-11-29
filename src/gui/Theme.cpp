@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Application stylesheet: one place for the look of every control. Dark, so the bright traces
 // stay the brightest thing on screen; controls are at least 28 px high for touch.
 

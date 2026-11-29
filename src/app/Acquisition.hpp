@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Acquisition thread. Finds the scope, uploads the firmware when it is still in bootloader mode
@@ -39,11 +40,13 @@ public:
     void SetDemoAllowed(bool allowed);
     void RequestCalibration(); // inputs must be disconnected; result in CalibrationDone()
     void FrameConsumed();      // the GUI calls this per FrameReady(), for back-pressure
+    void SetFirmware(const QByteArray& hex); // Intel HEX; empty: ask with FirmwareNeeded()
 
 signals:
     void FrameReady(App::FramePtr frame);
     void ConnectionChanged(const QString& text, bool hardware);
     void DriverProblem(const QString& hint); // device present but not accessible
+    void FirmwareNeeded(); // a blank scope is connected and no firmware is loaded yet
     void CalibrationDone(const App::ZeroCalTable& table);
     void ErrorMessage(const QString& text);
 
@@ -55,8 +58,8 @@ private:
     void Calibrate(Hw::ScopeBackend& backend);
     void SetConnection(const QString& text, bool hardware);
 
-    const QByteArray  m_firmwareHex;
-    QMutex            m_mutex; // guards m_settings and m_settingsGen
+    QMutex            m_mutex; // guards m_settings, m_settingsGen and m_firmwareHex
+    QByteArray        m_firmwareHex;
     Core::AcqSettings m_settings;
     uint64_t          m_settingsGen = 1;
 
@@ -66,6 +69,7 @@ private:
     std::atomic<bool> m_demoAllowed{true};
     std::atomic<bool> m_calibrate{false};
     std::atomic<int>  m_framesInFlight{0};
+    std::atomic<bool> m_askedFirmware{false}; // FirmwareNeeded() sent for the missing firmware
 
     // acquisition thread only
     uint64_t m_seq = 0;

@@ -7,19 +7,24 @@ persistence, XY, math and FFT, 16 automatic measurements with statistics, cursor
 waveforms, CSV/PNG export, zero calibration.
 
 The app loads the scope's firmware itself, so the original 32-bit Windows drivers and `fxload`
-are no longer needed. You only bind WinUSB once on Windows, or install a udev rule on Linux:
+are no longer needed. You only bind WinUSB once on Windows, or install a udev rule on Linux, and
+point the app once at the scope's original driver file, from which it reads the firmware:
 **[docs/DRIVERS.md](docs/DRIVERS.md)**.
+
+Free software under the **GNU GPL, version 2 or later** ([LICENSE](LICENSE)).
 
 ### Quick start on Windows
 
 1. Unzip `dso2100scope-windows.zip` (from CI, or `make windows`).
 2. Plug in the scope; with [Zadig](https://zadig.akeo.ie) (Options > List All Devices) install
    **WinUSB** for USB ID **0547 1006**.
-3. Start `dso2100scope.exe`: it uploads the firmware and the scope comes back as **0547 1002**.
+3. Start `dso2100scope.exe`. The first time, it asks for the scope's original driver file
+   **`dso21001.sys`** (on the scope's CD, or in an old installation of its software) and reads
+   the firmware from it. It then uploads the firmware and the scope comes back as **0547 1002**.
 4. In Zadig install **WinUSB** for **0547 1002** ("EZ-USB Device"). The app shows
    "DSO-2100 connected".
 
-Steps 2 and 4 are needed once per PC. Step-by-step details, what to expect and
+Steps 2 to 4 are needed once per PC. Step-by-step details, what to expect and
 troubleshooting: [docs/DRIVERS.md](docs/DRIVERS.md).
 
 Requirements and status: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
@@ -90,13 +95,24 @@ CI (`.github/workflows/build.yml`) runs the same steps for both platforms and pu
 | `src/app/` | acquisition thread, frame processing |
 | `src/gui/` | main window and the scope screen |
 | `tests/core/` | GoogleTest unit tests |
-| `drivers/` | original firmware (`dso2100-firmware.hex`, embedded in the app) and drivers |
-| `original-software/` | the vendor's Windows software, for reference |
+| `LICENSE`, `LICENSES/`, `THIRD_PARTY_NOTICES.md` | our license and those of the libraries in the Windows package |
 | `60-dso2100.rules` | udev rule for Linux |
 | `load-fw-and-run-app.sh` | old Linux helper using fxload (not needed any more) |
 
+## License
+
+DSO-2100 Scope is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 2 of the
+License, or (at your option) any later version. It comes with no warranty. See [LICENSE](LICENSE).
+
+The Windows package also contains Qt (LGPL-3.0), libusb (LGPL-2.1) and the MinGW runtime; their
+licenses and source links are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The scope's firmware and drivers belong to its maker and are **not** part of this project: the
+app reads the firmware from each user's own copy of the driver.
+
 ## Credits and other software
 
-The USB protocol comes from [oscope2100](https://github.com/guntars-lemps/oscope2100) (GTK, Linux).
+The USB protocol was learned from [oscope2100](https://github.com/guntars-lemps/oscope2100) (GTK, Linux).
 See also [OpenHantek](https://github.com/OpenHantek/openhantek) and
 [sigrok](https://sigrok.org/wiki/Main_Page).

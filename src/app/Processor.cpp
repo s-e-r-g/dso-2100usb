@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Frame -> screen pipeline. The screen window is placed around the software trigger point;
 // the record is long enough (PickRateIndex) to leave room on both sides.
 

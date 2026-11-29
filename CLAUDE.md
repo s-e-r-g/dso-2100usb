@@ -14,8 +14,7 @@ rules as the owner's KM-Sweetch project, adapted to desktop (heap, exceptions, R
 | `src/app/` | `App` | `core/`, `hw/`, QtCore | `Acquisition` thread, `Processor` (frame -> screen) |
 | `src/gui/` | `Gui` | everything, QtWidgets | `MainWindow`, `ScopeView` |
 | `tests/core/` | | GoogleTest | unit tests for `core/` |
-| `drivers/` | | | original firmware hex (embedded as a Qt resource) and .sys/.inf, never edited |
-| `original-software/` | | | vendor installer, reference only, never edited |
+| `drivers/`, `original-software/`, `private/` | | | the maker's files: **not in git** (ignored), only on the owner's disk |
 
 ## Build (devcontainer; on Windows the container is Linux and cross-compiles the .exe)
 
@@ -32,8 +31,10 @@ Without a display, run the Linux build with `QT_QPA_PLATFORM=offscreen` (demo mo
 ## Hardware facts (do not lose)
 
 - Two USB IDs: 0547:1006 = blank EZ-USB AN2131 (bootloader), 0547:1002 = running firmware.
-  The app uploads `drivers/dso2100-firmware.hex` itself (vendor request 0xA0, CPUCS 0x7F92);
-  it fits in internal RAM (< 0x2000), so `dso2100-loader.hex` is not needed.
+  The app uploads the firmware itself (vendor request 0xA0, CPUCS 0x7F92); it fits in internal
+  RAM (< 0x2000), so the loader is not needed. The firmware is the maker's and is never committed
+  or shipped: the app extracts it from the user's `dso21001.sys` (22-byte INTEL_HEX_RECORD tables;
+  the largest is the firmware, checked identical to the known hex) and keeps it in AppData.
 - Windows needs WinUSB on both IDs (Zadig); Linux needs `60-dso2100.rules`. See docs/DRIVERS.md.
 - Protocol (from github.com/guntars-lemps/oscope2100, documented in `src/hw/Dso2100Usb.cpp`):
   config on EP4, capture EP3, status EP7, samples EP2 (0xff80 bytes, CH1 at +2, CH2 at +0x8002),
@@ -55,6 +56,8 @@ Without a display, run the Linux build with `QT_QPA_PLATFORM=offscreen` (demo mo
 
 ## Working rules
 
+- License: GPL-2.0-or-later. Every source file starts with an `SPDX-License-Identifier` line.
+  A new library in the Windows package needs its license in `LICENSES/` and `THIRD_PARTY_NOTICES.md`.
 - Conventional Commits (`feat(hw): ...`), code and docs in separate commits when practical.
 - Run `format` before committing; CI fails on unformatted code and on warnings (`DSO_WERROR`).
 - Exceptions must not escape into Qt slots/event handlers or the acquisition thread loop.

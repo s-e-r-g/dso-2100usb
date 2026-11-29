@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Intel HEX parser: merging, checksums, and the real DSO-2100 firmware image.
 
 #include "core/IntelHex.hpp"
@@ -25,12 +26,16 @@ TEST(IntelHex, BadChecksumThrows)
     EXPECT_THROW(Core::ParseIntelHex(":020000000102FC\n"), std::runtime_error);
 }
 
-// The shipped firmware must parse and fit the AN2131's 8 KB of internal RAM, which is
-// what the direct upload (without the second-stage loader) relies on.
-TEST(IntelHex, ShippedFirmwareFitsInternalRam)
+// The firmware must parse and fit the AN2131's 8 KB of internal RAM, which is what the direct
+// upload (without the second-stage loader) relies on. It belongs to the maker, so the test runs
+// only where a local copy exists.
+TEST(IntelHex, FirmwareFitsInternalRam)
 {
-    std::ifstream in(DSO_FIRMWARE_HEX);
-    ASSERT_TRUE(in.good());
+    std::ifstream in(std::string(DSO_DRIVERS_DIR) + "/dso2100-firmware.hex");
+    if (!in.good())
+    {
+        GTEST_SKIP() << "no local copy of the firmware";
+    }
     std::stringstream ss;
     ss << in.rdbuf();
     const auto segs = Core::ParseIntelHex(ss.str());

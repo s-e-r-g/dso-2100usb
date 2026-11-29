@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Windows resources of dso2100scope.exe: the icon Explorer and the taskbar show.
+
+IDI_ICON1 ICON "gui/icons/app.ico"

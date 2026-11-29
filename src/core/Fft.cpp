@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Iterative radix-2 FFT (no recursion) with window correction so a sine of amplitude A
 // reads A/sqrt(2) V RMS in its bin whatever window is chosen.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Demo signals: CH1 a 1 kHz 3.3 V logic clock with finite edges and ringing, CH2 a 2.5 kHz
 // sine with a 3rd harmonic and slow amplitude wobble. Paced like the real scope.
 

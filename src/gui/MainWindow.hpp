@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Main window: scope screen, control panel (channels, timebase, trigger, acquire, display,
@@ -38,6 +39,8 @@ class MainWindow : public QMainWindow
 
 public:
     explicit MainWindow(QByteArray firmwareHex, QWidget* parent = nullptr);
+
+    static QString FirmwarePath(); // where the firmware read from the user's driver is kept
     ~MainWindow() override;
     MainWindow(const MainWindow&)            = delete;
     MainWindow& operator=(const MainWindow&) = delete;
@@ -112,6 +115,7 @@ private:
     void   SaveCsv();
     void   SaveReference(size_t slot);
     void   ShowDriverProblem(const QString& hint);
+    void   LoadFirmware(); // asks for the maker's driver file and keeps its firmware
     void   ZoomTime(int steps);
     void   ZoomVolts(int steps);
     double ClampDelay(double sec) const; // limits the delay to what the record can show

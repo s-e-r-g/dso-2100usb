@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Command-line front end for the CMake presets (devcontainer, CI), with the same target names as
 # the KM-Sweetch project. CMake does the build; this file only names the steps.
 #

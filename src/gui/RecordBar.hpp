@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Overview of the whole record above the screen: a miniature of both traces with a window

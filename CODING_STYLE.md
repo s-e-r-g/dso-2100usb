@@ -1,7 +1,7 @@
 # Coding style
 
 The rules of the KM-Sweetch project, adapted to a desktop Qt application. They apply to our code
-in `src/` and `tests/`. Vendor files (`drivers/`, `original-software/`) are never edited.
+in `src/` and `tests/`. The scope maker's files (`drivers/`, `original-software/`) are not in git and are never edited.
 
 Language: C++20, GCC 13+ / MinGW-w64, Qt 6. Unlike the firmware project, **heap, exceptions,
 RTTI and the standard library are allowed**. Exceptions are for failures that cannot be handled
@@ -62,7 +62,8 @@ unformatted code. 4 spaces, 100 columns, Allman braces, braces always, aligned d
 
 ## 5. Comments
 
-Each file opens with a comment saying what it does. Comment *why* and hardware facts (USB IDs,
+Each file opens with `// SPDX-License-Identifier: GPL-2.0-or-later`, then a comment saying what it
+does. Comment *why* and hardware facts (USB IDs,
 endpoints, byte layouts), not what the code says. Public functions get a one-line comment in the
 header covering the return value.
 

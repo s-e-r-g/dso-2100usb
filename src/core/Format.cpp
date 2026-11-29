@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Engineering-notation formatting with SI prefixes from G down to p.
 
 #include "core/Format.hpp"

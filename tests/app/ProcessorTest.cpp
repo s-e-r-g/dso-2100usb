@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Frame to screen pipeline: what the user sees must not jump while zooming a stopped capture.
 
 #include "app/Processor.hpp"

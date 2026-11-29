@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Scope screen painting and interaction. Long records are drawn as one min/max column per
 // pixel, so 15000 samples per channel cost no more than a few hundred lines.
 

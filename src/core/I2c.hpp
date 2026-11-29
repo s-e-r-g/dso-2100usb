@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // I2C decoder working on captured samples: START, address, data, ACK/NACK and STOP.

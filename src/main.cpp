@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Entry point: application setup, dark theme, embedded firmware, main window.
 
 #include "app/Acquisition.hpp"
@@ -6,6 +7,7 @@
 
 #include <QApplication>
 #include <QFile>
+#include <QIcon>
 #include <QMessageBox>
 #include <QPalette>
 #include <QStyleFactory>
@@ -45,19 +47,20 @@ int main(int argc, char* argv[])
     QApplication::setApplicationName(QStringLiteral("DSO-2100 Scope"));
     QApplication::setApplicationVersion(QStringLiteral(DSO_VERSION));
     ApplyDarkTheme(app);
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app.png")));
 
     qRegisterMetaType<App::FramePtr>();
     qRegisterMetaType<App::ZeroCalTable>();
 
-    QFile fw(QStringLiteral(":/firmware/dso2100-firmware.hex"));
-    if (!fw.open(QIODevice::ReadOnly))
+    // the firmware the user loaded from their own driver earlier, if any (it is not shipped)
+    QByteArray firmware;
+    QFile      fw(Gui::MainWindow::FirmwarePath());
+    if (fw.open(QIODevice::ReadOnly))
     {
-        QMessageBox::critical(nullptr, QObject::tr("DSO-2100"),
-                              QObject::tr("The embedded firmware image is missing."));
-        return 1;
+        firmware = fw.readAll();
     }
 
-    Gui::MainWindow w(fw.readAll());
+    Gui::MainWindow w(firmware);
     w.resize(1400, 900);
     w.show();
 

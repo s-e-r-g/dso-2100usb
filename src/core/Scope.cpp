@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Timebase selection and raw ADC to volts conversion.
 
 #include "core/Scope.hpp"

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Record overview: one min/max column per pixel, with the part off screen dimmed, so the bright
 // window reads as a lens over the capture.
 

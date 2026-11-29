@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // The scope screen: graticule, traces, persistence, markers, cursors, XY and the FFT pane.

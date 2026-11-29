@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // DSO-2100 USB protocol (EZ-USB AN2131 with the vendor firmware), after the oscope2100 project.
 //
 // Firmware upload (AN21xx): vendor request 0xA0 writes 8051 RAM at wValue; the CPUCS register at

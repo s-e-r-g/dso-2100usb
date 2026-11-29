@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // DSO-2100 over libusb. Replaces both original Windows drivers: stage 1 (dso21001.sys, or

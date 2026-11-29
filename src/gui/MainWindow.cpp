@@ -1,9 +1,12 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Main window. The models (m_acqSettings, m_viewSettings, m_display) are the truth: widgets
 // write into them and SyncUi() writes them back to the widgets (m_syncing breaks the loop).
 
 #include "gui/MainWindow.hpp"
 
+#include "core/DriverFirmware.hpp"
 #include "core/Format.hpp"
+#include "core/IntelHex.hpp"
 #include "gui/Icons.hpp"
 #include "gui/RecordBar.hpp"
 #include "gui/Theme.hpp"
@@ -18,7 +21,9 @@
 #include <QDockWidget>
 #include <QDoubleSpinBox>
 #include <QFile>
+#include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFontDatabase>
 #include <QFormLayout>
 #include <QFrame>
@@ -33,6 +38,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QStatusBar>
 #include <QTableWidget>
 #include <QTextStream>
@@ -200,6 +206,7 @@ void MainWindow::BuildMenus()
     QMenu* util = menuBar()->addMenu(tr("&Utility"));
     util->addAction(tr("&Default setup"), this, &MainWindow::DefaultSetup);
     util->addAction(tr("&Calibrate zero..."), this, &MainWindow::Calibrate);
+    util->addAction(tr("Load scope &firmware..."), this, &MainWindow::LoadFirmware);
     m_demoAction = util->addAction(tr("Demo signals when no scope is connected"));
     m_demoAction->setCheckable(true);
     m_demoAction->setChecked(true);
@@ -1023,6 +1030,23 @@ void MainWindow::ConnectAcquisition()
                 ResetStats();
             });
     connect(m_acq.get(), &App::Acquisition::DriverProblem, this, &MainWindow::ShowDriverProblem);
+    connect(
+        m_acq.get(), &App::Acquisition::FirmwareNeeded, this,
+        [this]
+        {
+            const auto answer = QMessageBox::question(
+                this, tr("Scope firmware"),
+                tr("The DSO-2100 is connected, but its firmware is not loaded yet.\n\n"
+                   "The firmware belongs to the scope's maker, so this program does not include "
+                   "it. Choose the original driver file dso21001.sys (on the scope's CD or in "
+                   "an old installation of its software) and the program takes the firmware "
+                   "out of it. This is needed only once on this computer."),
+                QMessageBox::Open | QMessageBox::Cancel);
+            if (answer == QMessageBox::Open)
+            {
+                LoadFirmware();
+            }
+        });
     connect(m_acq.get(), &App::Acquisition::ErrorMessage, this,
             [this](const QString& text) { statusBar()->showMessage(text, kStatusMs); });
     connect(m_acq.get(), &App::Acquisition::CalibrationDone, this,
@@ -1694,6 +1718,69 @@ void MainWindow::SaveReference(size_t slot)
     {
         m_refShow.at(slot)->setChecked(true);
     }
+}
+
+QString MainWindow::FirmwarePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) +
+           QStringLiteral("/dso2100-firmware.hex");
+}
+
+void MainWindow::LoadFirmware()
+{
+    const QString name =
+        QFileDialog::getOpenFileName(this, tr("Choose the scope's original driver"), QString(),
+                                     tr("Scope driver or firmware (*.sys *.hex);;All files (*)"));
+    if (name.isEmpty())
+    {
+        return;
+    }
+    QFile file(name);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(this, tr("Scope firmware"), tr("Could not read %1").arg(name));
+        return;
+    }
+    const QByteArray contents = file.readAll();
+    std::string      hex;
+    try
+    {
+        if (name.endsWith(QStringLiteral(".hex"), Qt::CaseInsensitive))
+        {
+            hex = contents.toStdString();
+            Core::ParseIntelHex(hex); // throws on a broken file
+        }
+        else
+        {
+            hex = Core::ExtractDriverFirmware(
+                std::span(reinterpret_cast<const uint8_t*>(contents.constData()),
+                          static_cast<size_t>(contents.size())));
+        }
+    }
+    catch (const std::exception&)
+    {
+        hex.clear();
+    }
+    if (hex.empty())
+    {
+        QMessageBox::warning(this, tr("Scope firmware"),
+                             tr("No DSO-2100 firmware found in %1.\n\nChoose dso21001.sys from the "
+                                "scope's original driver.")
+                                 .arg(name));
+        return;
+    }
+    QDir().mkpath(QFileInfo(FirmwarePath()).absolutePath());
+    QFile out(FirmwarePath());
+    if (!out.open(QIODevice::WriteOnly) ||
+        out.write(hex.data(), static_cast<qint64>(hex.size())) < 0)
+    {
+        QMessageBox::warning(this, tr("Scope firmware"),
+                             tr("Could not save %1").arg(FirmwarePath()));
+        return;
+    }
+    out.close();
+    m_acq->SetFirmware(QByteArray::fromStdString(hex));
+    statusBar()->showMessage(tr("Scope firmware loaded and saved; connecting..."), kStatusMs);
 }
 
 void MainWindow::ShowDriverProblem(const QString& hint)

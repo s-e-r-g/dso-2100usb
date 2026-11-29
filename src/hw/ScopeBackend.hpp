@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
 // Data source interface: the DSO-2100 over USB or the built-in simulator.
