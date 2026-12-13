@@ -1,12 +1,17 @@
 # Builds both platforms in the devcontainer (the same image developers use):
 # format check, Linux build + unit tests, Windows cross build + zip. Artifacts: both builds.
+# A pushed v* tag publishes both installers and the Windows zip as a GitHub Release.
 name: build
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -25,6 +30,7 @@ jobs:
         with:
           name: dso2100scope-windows
           path: build/windows/dist/dso2100scope-windows.zip
+          if-no-files-found: error
 
       - name: Upload Linux build
         uses: actions/upload-artifact@v4
@@ -37,3 +43,122 @@ jobs:
         with:
           name: screenshot
           path: build/screenshot.png
+
+  windows-installer:
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: dso2100scope-windows
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $staging = Join-Path $env:RUNNER_TEMP 'portable'
+          Expand-Archive -LiteralPath 'dso2100scope-windows.zip' -DestinationPath $staging
+          $env:DSO_INSTALLER_PACKAGE_DIR = Join-Path $staging 'dso2100scope'
+          $project = Get-Content CMakeLists.txt -Raw
+          if ($project -notmatch 'project\(dso2100scope VERSION ([0-9.]+) ') {
+            throw 'Could not read the app version from CMakeLists.txt'
+          }
+          $env:DSO_INSTALLER_VERSION = $Matches[1]
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $env:DSO_INSTALLER_VERSION = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          $output = Join-Path $PWD 'installer'
+          & $compiler "/O$output" packaging/dso2100scope.iss
+          exit $LASTEXITCODE
+
+      - name: Verify install and uninstall
+        shell: pwsh
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP 'DSO-2100 test install'
+          $setup = Start-Process -FilePath 'installer/dso2100scope-windows-setup.exe' -Wait -PassThru `
+            -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR="{0}"' -f $installDir)
+          if ($setup.ExitCode -ne 0) { throw "Setup failed with exit code $($setup.ExitCode)" }
+          foreach ($file in 'dso2100scope.exe', 'platforms/qwindows.dll', 'LICENSE', 'THIRD_PARTY_NOTICES.md') {
+            if (-not (Test-Path -LiteralPath (Join-Path $installDir $file))) { throw "Missing $file" }
+          }
+          $uninstall = Start-Process -FilePath (Join-Path $installDir 'unins000.exe') -Wait -PassThru `
+            -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          if ($uninstall.ExitCode -ne 0 -or (Test-Path (Join-Path $installDir 'dso2100scope.exe'))) {
+            throw 'Uninstall failed'
+          }
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: dso2100scope-windows-installer
+          path: installer/dso2100scope-windows-setup.exe
+          if-no-files-found: error
+
+  linux-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Ubuntu package
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev libusb-1.0-0-dev pkg-config dpkg-dev
+          cmake -S . -B build/deb -DCMAKE_BUILD_TYPE=Release -DDSO_TESTS=OFF
+          cmake --build build/deb --parallel 2
+          args=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            args+=(-D "CPACK_DEBIAN_PACKAGE_VERSION=${version/-/\~}")
+          fi
+          cpack --config build/deb/CPackConfig.cmake -B build/deb "${args[@]}"
+
+      - name: Verify package installation
+        run: |
+          packages=(build/deb/dso2100scope_*_amd64.deb)
+          sudo apt-get install -y "./${packages[0]}"
+          QT_QPA_PLATFORM=offscreen DSO_SCREENSHOT="$RUNNER_TEMP/dso2100scope.png" timeout 20s dso2100scope
+          test -s "$RUNNER_TEMP/dso2100scope.png"
+
+      - name: Upload Ubuntu package
+        uses: actions/upload-artifact@v4
+        with:
+          name: dso2100scope-ubuntu-24.04-amd64
+          path: build/deb/dso2100scope_*_amd64.deb
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [windows-installer, linux-package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: dso2100scope-windows
+
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: dso2100scope-windows-installer
+
+      - name: Download Ubuntu package
+        uses: actions/download-artifact@v4
+        with:
+          name: dso2100scope-ubuntu-24.04-amd64
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          args=(--verify-tag --generate-notes --title "DSO-2100 Scope $TAG")
+          notes="Source and license information: https://github.com/$GH_REPO/blob/$TAG/THIRD_PARTY_NOTICES.md"
+          case "$TAG" in *-*) args+=(--prerelease) ;; esac
+          gh release create "$TAG" "${args[@]}" --notes "$notes" \
+            dso2100scope-windows.zip dso2100scope-windows-setup.exe dso2100scope_*_amd64.deb

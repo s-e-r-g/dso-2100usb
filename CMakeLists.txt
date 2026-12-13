@@ -92,6 +92,25 @@ target_link_libraries(dso2100diag PRIVATE dso_core)
 
 install(TARGETS dso2100scope dso2100diag RUNTIME DESTINATION bin)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES packaging/dso2100scope.desktop DESTINATION share/applications)
+    install(FILES src/gui/icons/app.png DESTINATION share/pixmaps RENAME dso2100scope.png)
+    install(FILES 60-dso2100.rules DESTINATION lib/udev/rules.d)
+    install(FILES LICENSE DESTINATION share/doc/dso2100scope RENAME copyright)
+    install(FILES docs/DRIVERS.md DESTINATION share/doc/dso2100scope)
+
+    set(CPACK_GENERATOR DEB)
+    set(CPACK_PACKAGING_INSTALL_PREFIX /usr)
+    set(CPACK_PACKAGE_CONTACT "DSO-2100 Scope maintainers")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Oscilloscope software for the DSO-2100 USB")
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-qpa-plugins")
+    set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-wayland")
+    set(CPACK_DEBIAN_PACKAGE_SECTION electronics)
+    include(CPack)
+endif()
+
 # ---------- tests ----------
 if(DSO_TESTS AND NOT CMAKE_CROSSCOMPILING)
     find_package(GTest QUIET)

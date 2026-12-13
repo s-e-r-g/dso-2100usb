@@ -85,12 +85,15 @@ Note that its drivers only work on 32-bit Windows.
 
 ## Linux
 
+The Ubuntu package installs the udev rule. Replug the scope after installing the package.
+For a manual app install, copy the rule and reload udev before replugging:
+
 ```bash
 sudo cp 60-dso2100.rules /etc/udev/rules.d/
 ```
 
 ```bash
-sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo udevadm control --reload-rules
 ```
 
 Replug the scope. The rule gives the logged-in user access to both IDs; no driver install is

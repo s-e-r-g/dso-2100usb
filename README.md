@@ -15,7 +15,9 @@ Free software under the **GNU GPL, version 2 or later** ([LICENSE](LICENSE)).
 
 ### Quick start on Windows
 
-1. Unzip `dso2100scope-windows.zip` (from CI, or `make windows`).
+1. Download and run `dso2100scope-windows-setup.exe` from
+   [Releases](https://github.com/s-e-r-g/dso-2100usb/releases). For a portable copy, download and
+   unzip `dso2100scope-windows.zip`.
 2. Plug in the scope; with [Zadig](https://zadig.akeo.ie) (Options > List All Devices) install
    **WinUSB** for USB ID **0547 1006**.
 3. Start `dso2100scope.exe`. The first time, it asks for the scope's original driver file
@@ -26,6 +28,18 @@ Free software under the **GNU GPL, version 2 or later** ([LICENSE](LICENSE)).
 
 Steps 2 to 4 are needed once per PC. Step-by-step details, what to expect and
 troubleshooting: [docs/DRIVERS.md](docs/DRIVERS.md).
+
+### Quick start on Ubuntu 24.04 (64-bit)
+
+Download the `dso2100scope_*_amd64.deb` package from
+[Releases](https://github.com/s-e-r-g/dso-2100usb/releases), then install it from the download folder:
+
+```bash
+sudo apt install ./dso2100scope_*_amd64.deb
+```
+
+Replug the scope to apply the included USB access rule. Open **DSO-2100 Scope** from the app menu
+and select your copy of `dso21001.sys` when prompted.
 
 Requirements and status: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 Coding style: [CODING_STYLE.md](CODING_STYLE.md).
@@ -71,6 +85,9 @@ scope on the Windows USB port.
 
 Before committing: `cmake --build --preset linux --target format` (CI checks it).
 CI (`.github/workflows/build.yml`) runs the same steps for both platforms and publishes both builds.
+Pushing a `v*` tag runs the same checks and publishes the Windows installer and portable ZIP,
+plus the Ubuntu 24.04 amd64 package, to GitHub Releases.
+Tags with a suffix such as `v0.3.0-rc.1` publish a prerelease.
 
 ### Debugging
 

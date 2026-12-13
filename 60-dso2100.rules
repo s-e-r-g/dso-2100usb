@@ -1,7 +1,6 @@
 # Rules for : /etc/udev/rules.d/60-dso2100.rules
-# Apply manually after adding:
+# After installing this file, reload the rules and replug the scope:
 #    sudo udevadm control --reload-rules
-#    sudo udevadm trigger
 
 
 # Voltcraft DSO-2100 USB - bootloader mode (EZ-USB before firmware)
