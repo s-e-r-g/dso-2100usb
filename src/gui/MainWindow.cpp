@@ -1027,6 +1027,10 @@ void MainWindow::ConnectAcquisition()
                 m_connLabel->setStyleSheet(hw ? QStringLiteral("color: #5f5")
                                               : QStringLiteral("color: #fc6"));
                 statusBar()->showMessage(text, kStatusMs);
+                if (hw && m_driverBox != nullptr)
+                {
+                    m_driverBox->hide();
+                }
                 ResetStats();
             });
     connect(m_acq.get(), &App::Acquisition::DriverProblem, this, &MainWindow::ShowDriverProblem);
