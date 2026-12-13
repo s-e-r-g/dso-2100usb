@@ -151,7 +151,7 @@ std::string DriverHint(uint16_t pid)
            ") is connected but cannot be opened (permission denied).\n\n"
            "Install the udev rule and replug the scope:\n"
            "  sudo cp 60-dso2100.rules /etc/udev/rules.d/\n"
-           "  sudo udevadm control --reload-rules && sudo udevadm trigger\n"
+           "  sudo udevadm control --reload-rules\n"
            "See docs/DRIVERS.md.";
 #endif
 }
