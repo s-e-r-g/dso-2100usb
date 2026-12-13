@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DSO-2100 Scope
+Comment=Use a DSO-2100 USB oscilloscope
+Exec=dso2100scope
+Icon=dso2100scope
+Terminal=false
+Categories=Science;Electronics;
