@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.21)
-project(dso2100scope VERSION 0.2.0 LANGUAGES CXX)
+project(dso2100scope VERSION 0.2.1 LANGUAGES CXX)
 
 # DSO-2100 Scope: Qt 6 GUI for the Hantek/Voltcraft DSO-2100 USB oscilloscope.
 # Layers (CODING_STYLE.md): core (portable, std only) -> hw (libusb) -> app (QtCore) -> gui.
