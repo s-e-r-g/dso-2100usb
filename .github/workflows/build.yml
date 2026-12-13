@@ -111,7 +111,7 @@ jobs:
           args=()
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             version="${GITHUB_REF_NAME#v}"
-            args+=(-D "CPACK_DEBIAN_PACKAGE_VERSION=${version/-/~}")
+            args+=(-D "CPACK_DEBIAN_PACKAGE_VERSION=${version/-/\~}")
           fi
           cpack --config build/deb/CPackConfig.cmake -B build/deb "${args[@]}"
 
