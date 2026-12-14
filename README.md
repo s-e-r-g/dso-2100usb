@@ -6,6 +6,10 @@
 persistence, XY, math and FFT, 16 automatic measurements with statistics, cursors, reference
 waveforms, CSV/PNG export, zero calibration.
 
+![DSO-2100 Scope in demo mode with two traces, trigger controls, and measurements](docs/dso-2100-scope-demo.png)
+
+*DSO-2100 Scope in demo mode, with no oscilloscope connected. CH1 shows a square wave, CH2 shows an analog waveform, and the measurements panel displays live readings and statistics.*
+
 The app loads the scope's firmware itself, so the original 32-bit Windows drivers and `fxload`
 are no longer needed. You only bind WinUSB once on Windows, or install a udev rule on Linux, and
 point the app once at the scope's original driver file, from which it reads the firmware:
