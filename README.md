@@ -1,10 +1,16 @@
 # dso-2100usb
 
-**DSO-2100 Scope**: modern oscilloscope software for the old Hantek / Voltcraft **DSO-2100 USB**
-(2 channels, 8 bit, 50 MS/s), for Windows 10/11 and Linux. Qt 6, libusb, a bench-scope style UI
-(Rigol / R&S feel): run/stop/single, autoset, software and hardware trigger, averaging,
-persistence, XY, math and FFT, 16 automatic measurements with statistics, cursors, reference
-waveforms, CSV/PNG export, zero calibration.
+**DSO-2100 Scope** is a desktop app for the **DSO-2100 USB** oscilloscope
+(2 channels, 8 bit, 50 MS/s). It runs on Windows 10/11 and Linux.
+
+## Features
+
+- **Capture:** Run, stop, or take a single acquisition. Use Autoset to get a readable trace quickly.
+- **Triggering:** Use software or hardware triggering to stabilize repetitive signals.
+- **Measurements:** 16 automatic measurements with statistics, plus manual cursors.
+- **Waveform display:** Averaging, persistence, and reference waveforms.
+- **Signal analysis:** Channel math, FFT spectrum, and XY mode.
+- **Export and calibration:** Save data as CSV or screenshots as PNG, and calibrate the zero level.
 
 ![DSO-2100 Scope in demo mode with two traces, trigger controls, and measurements](docs/dso-2100-scope-demo.png)
 
