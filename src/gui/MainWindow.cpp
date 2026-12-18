@@ -262,7 +262,9 @@ void MainWindow::BuildToolbar()
     // one state, so exactly one is lit; Autoset is an action and stands apart
     m_acqState = new Segmented({tr("Run"), tr("Single"), tr("Stop")});
     m_acqState->SetToolTips({tr("Run: capture continuously (Space)"),
-                             tr("Single: capture one triggered frame, then stop (S)"),
+                             tr("Single: capture one triggered frame, then stop (S)\n"
+                                "For a one-off event turn on Hardware trigger: without it\n"
+                                "the scope sees only short moments and misses most events."),
                              tr("Stop: hold the capture on screen (Space)")});
     m_acqState->SetSegmentColor(0, Theme::kRunning);
     m_acqState->SetSegmentColor(1, Theme::kArmed);
@@ -601,7 +603,9 @@ QWidget* MainWindow::BuildSidePanel()
     m_hwTrig = new QCheckBox(tr("Hardware trigger"));
     m_hwTrig->setToolTip(tr("Let the scope wait for the edge itself (always on for EXT).\n"
                             "Off: capture free-running and find the edge in software,\n"
-                            "which allows any trigger level."));
+                            "which allows any trigger level but sees only short moments\n"
+                            "(about 1% of the time at fast timebases): turn it on for\n"
+                            "one-off events with Single or Normal."));
     tf->addRow(tr("Mode"), m_trigMode);
     tf->addRow(tr("Source"), m_trigSource);
     tf->addRow(tr("Slope"), m_trigEdge);

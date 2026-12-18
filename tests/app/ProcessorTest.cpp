@@ -50,3 +50,36 @@ TEST(Processor, ZoomInStoppedCaptureKeepsTheEdge)
     ASSERT_TRUE(held.has_value());
     EXPECT_DOUBLE_EQ(held->triggerIndex, wide->triggerIndex);
 }
+
+// A single shot caught by the hardware trigger: its only edge sits before the software search
+// window (which keeps room for the pre-trigger part). Single must show it, not wait forever.
+TEST(Processor, SingleShowsHardwareTriggeredShotBeforeTheWindow)
+{
+    Core::Frame f;
+    f.sampleRateHz = Core::kBaseSampleRateHz;
+    f.hwTriggered  = true;
+    for (auto& ch : f.volts)
+    {
+        ch.assign(Core::kRecordLen, 0.0F);
+        std::fill_n(ch.begin() + 100, 500, 2.0F);
+    }
+    App::Processor    proc;
+    App::ViewSettings v;
+    v.trig.mode   = Core::TriggerMode::kSingle;
+    v.trig.levelV = 1.0;
+    v.secPerDiv   = 10e-6; // the search window starts 2500 samples in
+
+    const auto d = proc.Process(f, v);
+    ASSERT_TRUE(d.has_value());
+    EXPECT_TRUE(d->triggered);
+    EXPECT_NEAR(d->triggerIndex, 99.5, 1.0);
+
+    v.trig.levelV      = 5.0; // the scope's own level is not known: no edge at this one
+    const auto atStart = proc.Process(f, v);
+    ASSERT_TRUE(atStart.has_value());
+    EXPECT_TRUE(atStart->triggered);
+
+    f.hwTriggered     = false; // free-running: no edge in reach means no trigger
+    const auto noTrig = proc.Process(f, v);
+    EXPECT_FALSE(noTrig.has_value());
+}

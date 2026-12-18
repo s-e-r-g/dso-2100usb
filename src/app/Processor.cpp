@@ -66,16 +66,31 @@ std::optional<DisplayData> Processor::Process(const Core::Frame& f, const ViewSe
             trg = static_cast<double>(start->begin);
         }
     }
-    else if (!trg && v.trig.source != Core::TriggerSource::kExt)
+    else if (!trg)
     {
-        const auto                   src = static_cast<size_t>(v.trig.source);
-        const Core::ChannelSettings& ch  = f.ch.at(src);
-        trg = Core::FindTrigger(f.volts.at(src), v.trig.levelV, v.trig.edge,
-                                ch.VoltsPerDiv() * kTriggerHysteresisDiv, lo, hi);
-    }
-    else if (!trg && f.hwTriggered)
-    {
-        trg = std::max(0.0, -startFromTrg); // the hardware trigger point is not reported
+        const auto FindEdge = [&](size_t from, size_t to) -> std::optional<double>
+        {
+            if (v.trig.source == Core::TriggerSource::kExt)
+            {
+                return std::nullopt; // only the hardware sees EXT
+            }
+            const auto                   src = static_cast<size_t>(v.trig.source);
+            const Core::ChannelSettings& ch  = f.ch.at(src);
+            return Core::FindTrigger(f.volts.at(src), v.trig.levelV, v.trig.edge,
+                                     ch.VoltsPerDiv() * kTriggerHysteresisDiv, from, to);
+        };
+        trg = FindEdge(lo, hi);
+        if (!trg && f.hwTriggered)
+        {
+            // The scope did see its edge, so never drop this record (a single shot would be
+            // lost): its edge is often before the search window, which keeps room for the
+            // pre-trigger part, so look in the whole record, else take the record start.
+            trg = FindEdge(1, n);
+            if (!trg)
+            {
+                trg = std::max(0.0, -startFromTrg); // the hardware trigger point is not reported
+            }
+        }
     }
     d.triggered = trg.has_value();
     if (!trg)
